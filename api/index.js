@@ -14,12 +14,11 @@ import listingRouter from './routes/listing.route.js';
 
 dotenv.config();
 
-// Connect MongoDB
 if (process.env.MONGO) {
   mongoose
     .connect(process.env.MONGO)
     .then(() => {
-      console.log('Connected to MongoDB database successfully!');
+      console.log('Connected to MongoDB database.');
     })
     .catch((err) => {
       console.error('MongoDB connection error:', err.message);
@@ -31,9 +30,8 @@ if (process.env.MONGO) {
 const __dirname = path.resolve();
 const app = express();
 
-// Middlewares
 app.use(compression());
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(
   cors({
@@ -46,18 +44,16 @@ if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
 
-// Rate limiting on authentication routes
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 auth requests per window
+  windowMs: 15 * 60 * 1000,
+  max: 100,
   message: {
     success: false,
-    message: 'Too many authentication attempts, please try again in 15 minutes.',
+    message: 'Too many authentication attempts. Please try again in 15 minutes.',
   },
 });
 app.use('/api/auth', authLimiter);
 
-// Health check endpoint for deployment monitoring
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -67,12 +63,18 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// API Routes
 app.use('/api/user', userRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/listing', listingRouter);
 
-// Serve static frontend in production
+app.all('/api/*', (req, res) => {
+  res.status(404).json({
+    success: false,
+    statusCode: 404,
+    message: 'API endpoint not found.',
+  });
+});
+
 app.use(express.static(path.join(__dirname, '/client/dist')));
 
 app.get('*', (req, res) => {
@@ -81,6 +83,38 @@ app.get('*', (req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyPattern || err.keyValue || {})[0] || 'field';
+    const message =
+      field === 'email'
+        ? 'An account with this email already exists.'
+        : field === 'username'
+          ? 'This username is already taken.'
+          : `A record with that ${field} already exists.`;
+    return res.status(409).json({
+      success: false,
+      statusCode: 409,
+      message,
+    });
+  }
+
+  if (err.name === 'ValidationError') {
+    const firstMsg = Object.values(err.errors || {})[0]?.message || 'Invalid input data.';
+    return res.status(400).json({
+      success: false,
+      statusCode: 400,
+      message: firstMsg,
+    });
+  }
+
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      statusCode: 400,
+      message: 'Invalid resource identifier.',
+    });
+  }
+
   const statusCode = err.statusCode || 500;
   const message = err.message || 'Internal Server Error';
   return res.status(statusCode).json({
@@ -92,5 +126,5 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}!`);
+  console.log(`Server is running on port ${PORT}`);
 });

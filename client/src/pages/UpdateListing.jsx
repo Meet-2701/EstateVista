@@ -8,12 +8,7 @@ import {
 import { app } from '../firebase';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  MapPin,
-  Upload,
-  X,
-  Loader2,
-} from 'lucide-react';
+import { MapPin, Upload, X, Loader2, Link as LinkIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,32 +22,33 @@ export default function UpdateListing() {
   const navigate = useNavigate();
   const params = useParams();
   const [files, setFiles] = useState([]);
+  const [imageUrlInput, setImageUrlInput] = useState('');
   const [formData, setFormData] = useState({
     imageUrls: [],
     name: '',
     description: '',
     address: '',
-    type: 'rent',
+    type: 'sale',
     bedrooms: 1,
     bathrooms: 1,
-    regularPrice: 50,
+    area: 1450,
+    regularPrice: 15000000,
     discountPrice: 0,
     offer: false,
     parking: false,
     furnished: false,
   });
-  const [imageUploadError, setImageUploadError] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchListing = async () => {
-      const listingId = params.listingId;
-      const res = await fetch(`/api/listing/get/${listingId}`);
+      const res = await fetch(`/api/listing/get/${params.listingId}`);
       const data = await res.json();
-      if (data.success === false) {
-        toast.error(data.message);
+      if (!res.ok || data.success === false) {
+        toast.error(data.message || 'Could not load listing.');
         return;
       }
       setFormData(data);
@@ -62,22 +58,20 @@ export default function UpdateListing() {
   }, [params.listingId]);
 
   const handleImageSubmit = () => {
-    if (files.length === 0) return;
+    if (!files || files.length === 0) return;
 
-    // 1. Quota check: Max 5 images per residence
     if (files.length + formData.imageUrls.length > 5) {
-      const msg = 'Free hosting quota: Maximum 5 photos permitted per residence.';
+      const msg = 'You can attach up to 5 photos per listing.';
       setImageUploadError(msg);
       toast.error(msg);
       return;
     }
 
-    // 2. File size check: Max 2MB per image
-    const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+    const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
     for (let i = 0; i < files.length; i++) {
       if (files[i].size > MAX_FILE_SIZE_BYTES) {
         const sizeMb = (files[i].size / (1024 * 1024)).toFixed(1);
-        const msg = `"${files[i].name}" is ${sizeMb}MB. Maximum file size allowed is 2MB per photo.`;
+        const msg = `"${files[i].name}" is ${sizeMb}MB. Max allowed file size is 2MB per photo.`;
         setImageUploadError(msg);
         toast.error(msg);
         return;
@@ -85,7 +79,7 @@ export default function UpdateListing() {
     }
 
     setUploading(true);
-    setImageUploadError(false);
+    setImageUploadError(null);
     const promises = [];
 
     for (let i = 0; i < files.length; i++) {
@@ -94,19 +88,44 @@ export default function UpdateListing() {
 
     Promise.all(promises)
       .then((urls) => {
-        setFormData({
-          ...formData,
-          imageUrls: formData.imageUrls.concat(urls),
-        });
-        setImageUploadError(false);
+        setFormData((prev) => ({
+          ...prev,
+          imageUrls: prev.imageUrls.concat(urls),
+        }));
+        setImageUploadError(null);
         setUploading(false);
-        toast.success(`${urls.length} photo(s) added successfully`);
+        toast.success(`${urls.length} photo(s) uploaded`);
       })
       .catch(() => {
-        setImageUploadError('Image upload failed. Ensure images are valid and under 2MB.');
+        setImageUploadError(
+          'File upload failed. Check that images are under 2MB, or paste a direct image URL below.'
+        );
         setUploading(false);
-        toast.error('Image upload failed. Please try again.');
+        toast.error('Image upload failed.');
       });
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+    if (formData.imageUrls.length >= 5) {
+      toast.error('Maximum 5 photos allowed per listing.');
+      return;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        throw new Error('Invalid protocol');
+      }
+      setFormData((prev) => ({
+        ...prev,
+        imageUrls: [...prev.imageUrls, trimmed],
+      }));
+      setImageUrlInput('');
+      setImageUploadError(null);
+    } catch {
+      setImageUploadError('Please enter a valid http:// or https:// image URL.');
+    }
   };
 
   const storeImage = async (file) => {
@@ -129,40 +148,19 @@ export default function UpdateListing() {
   };
 
   const handleRemoveImage = (index) => {
-    setFormData({
-      ...formData,
-      imageUrls: formData.imageUrls.filter((_, i) => i !== index),
-    });
+    setFormData((prev) => ({
+      ...prev,
+      imageUrls: prev.imageUrls.filter((_, i) => i !== index),
+    }));
   };
 
   const handleChange = (e) => {
-    if (e.target.id === 'sale' || e.target.id === 'rent') {
-      setFormData({
-        ...formData,
-        type: e.target.id,
-      });
-    }
-
-    if (
-      e.target.id === 'parking' ||
-      e.target.id === 'furnished' ||
-      e.target.id === 'offer'
-    ) {
-      setFormData({
-        ...formData,
-        [e.target.id]: e.target.checked,
-      });
-    }
-
-    if (
-      e.target.type === 'number' ||
-      e.target.type === 'text' ||
-      e.target.type === 'textarea'
-    ) {
-      setFormData({
-        ...formData,
-        [e.target.id]: e.target.value,
-      });
+    const { id, value, type } = e.target;
+    if (type === 'number' || type === 'text' || e.target.tagName === 'TEXTAREA') {
+      setFormData((prev) => ({
+        ...prev,
+        [id]: value,
+      }));
     }
   };
 
@@ -170,15 +168,17 @@ export default function UpdateListing() {
     e.preventDefault();
     try {
       if (formData.imageUrls.length < 1) {
-        toast.error('At least one photography asset is required');
-        return setError('At least one photography asset is required');
+        const msg = 'Please keep at least one photo on the listing.';
+        toast.error(msg);
+        return setError(msg);
       }
-      if (+formData.regularPrice < +formData.discountPrice) {
-        toast.error('Discount price must remain lower than standard price');
-        return setError('Discount price must remain lower than standard price');
+      if (formData.offer && +formData.regularPrice <= +formData.discountPrice) {
+        const msg = 'Discounted price must be lower than the regular price.';
+        toast.error(msg);
+        return setError(msg);
       }
       setLoading(true);
-      setError(false);
+      setError(null);
       const res = await fetch(`/api/listing/update/${params.listingId}`, {
         method: 'POST',
         headers: {
@@ -191,12 +191,12 @@ export default function UpdateListing() {
       });
       const data = await res.json();
       setLoading(false);
-      if (data.success === false) {
-        setError(data.message);
-        toast.error(data.message);
+      if (!res.ok || data.success === false) {
+        setError(data.message || 'Could not update listing.');
+        toast.error(data.message || 'Could not update listing.');
         return;
       }
-      toast.success('Residence details updated');
+      toast.success('Listing updated');
       navigate(`/listing/${data._id}`);
     } catch (err) {
       setError(err.message);
@@ -206,33 +206,30 @@ export default function UpdateListing() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-6 sm:px-8 py-12">
-      <div className="mb-10 pb-6 border-b border-border/70">
-        <span className="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold block mb-1">
-          Catalog Revision
-        </span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-normal">Edit Residence Record</h1>
-        <p className="text-xs text-muted-foreground mt-1">
-          Update architectural specifications, pricing, or photographic assets.
+    <div className="max-w-4xl mx-auto px-5 sm:px-8 py-10 sm:py-12">
+      <div className="mb-8 pb-6 border-b border-border">
+        <h1 className="font-serif text-3xl sm:text-4xl font-normal text-foreground">
+          Edit Listing
+        </h1>
+        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+          Update property specifications, pricing, or photos.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-8">
-        <div className="p-8 rounded-2xl bg-card border border-border/80 space-y-6">
-          <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground block">
-            01 / Identity & Location
-          </span>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border space-y-5">
+          <h2 className="text-sm font-semibold text-foreground">Property Details</h2>
 
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="name" className="text-xs uppercase tracking-wider text-muted-foreground">
-                Residence Title
+              <Label htmlFor="name" className="text-xs font-medium text-foreground">
+                Property title
               </Label>
               <Input
                 type="text"
                 id="name"
-                maxLength={62}
-                minLength={10}
+                maxLength={80}
+                minLength={5}
                 required
                 value={formData.name}
                 onChange={handleChange}
@@ -241,8 +238,8 @@ export default function UpdateListing() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="address" className="text-xs uppercase tracking-wider text-muted-foreground">
-                Geographic Address
+              <Label htmlFor="address" className="text-xs font-medium text-foreground">
+                Address
               </Label>
               <div className="relative">
                 <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -258,8 +255,8 @@ export default function UpdateListing() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="description" className="text-xs uppercase tracking-wider text-muted-foreground">
-                Architectural Statement
+              <Label htmlFor="description" className="text-xs font-medium text-foreground">
+                Description
               </Label>
               <Textarea
                 id="description"
@@ -273,81 +270,75 @@ export default function UpdateListing() {
           </div>
         </div>
 
-        <div className="p-8 rounded-2xl bg-card border border-border/80 space-y-6">
-          <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground block">
-            02 / Contract & Specifications
-          </span>
+        <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border space-y-5">
+          <h2 className="text-sm font-semibold text-foreground">Type & Amenities</h2>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground">
-                Disposition Type
-              </Label>
+              <Label className="text-xs font-medium text-muted-foreground">Listing type</Label>
               <div className="grid grid-cols-2 gap-3 max-w-xs">
                 <button
                   type="button"
-                  onClick={() => setFormData({ ...formData, type: 'rent' })}
-                  className={`py-2.5 rounded-xl border text-xs uppercase tracking-wider font-semibold transition-all ${
-                    formData.type === 'rent'
-                      ? 'border-foreground bg-foreground text-background shadow-sm'
-                      : 'border-border bg-muted/30 text-muted-foreground hover:bg-muted'
-                  }`}
-                >
-                  For Rent
-                </button>
-                <button
-                  type="button"
                   onClick={() => setFormData({ ...formData, type: 'sale' })}
-                  className={`py-2.5 rounded-xl border text-xs uppercase tracking-wider font-semibold transition-all ${
+                  className={`py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
                     formData.type === 'sale'
-                      ? 'border-foreground bg-foreground text-background shadow-sm'
-                      : 'border-border bg-muted/30 text-muted-foreground hover:bg-muted'
+                      ? 'border-foreground bg-foreground text-background'
+                      : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   For Sale
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, type: 'rent' })}
+                  className={`py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                    formData.type === 'rent'
+                      ? 'border-foreground bg-foreground text-background'
+                      : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  For Rent
+                </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-border/60">
-              <label className="flex items-center gap-3 p-3.5 rounded-xl border border-border/80 hover:bg-muted/30 cursor-pointer">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-border">
+              <label className="flex items-center gap-3 p-3.5 rounded-xl border border-border hover:bg-muted/30 cursor-pointer">
                 <Checkbox
                   id="parking"
                   checked={formData.parking}
                   onCheckedChange={(checked) => setFormData({ ...formData, parking: !!checked })}
                 />
-                <span className="text-xs uppercase tracking-wider font-medium">Allocated Parking</span>
+                <span className="text-xs font-medium">Covered Parking</span>
               </label>
 
-              <label className="flex items-center gap-3 p-3.5 rounded-xl border border-border/80 hover:bg-muted/30 cursor-pointer">
+              <label className="flex items-center gap-3 p-3.5 rounded-xl border border-border hover:bg-muted/30 cursor-pointer">
                 <Checkbox
                   id="furnished"
                   checked={formData.furnished}
                   onCheckedChange={(checked) => setFormData({ ...formData, furnished: !!checked })}
                 />
-                <span className="text-xs uppercase tracking-wider font-medium">Fully Furnished</span>
+                <span className="text-xs font-medium">Furnished</span>
               </label>
 
-              <label className="flex items-center gap-3 p-3.5 rounded-xl border border-border/80 hover:bg-muted/30 cursor-pointer">
+              <label className="flex items-center gap-3 p-3.5 rounded-xl border border-border hover:bg-muted/30 cursor-pointer">
                 <Checkbox
                   id="offer"
                   checked={formData.offer}
                   onCheckedChange={(checked) => setFormData({ ...formData, offer: !!checked })}
                 />
-                <span className="text-xs uppercase tracking-wider font-medium">Special Acquisition</span>
+                <span className="text-xs font-medium">Discounted Offer</span>
               </label>
             </div>
           </div>
         </div>
 
-        <div className="p-8 rounded-2xl bg-card border border-border/80 space-y-6">
-          <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground block">
-            03 / Capacity & Valuation
-          </span>
+        <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border space-y-5">
+          <h2 className="text-sm font-semibold text-foreground">Configuration & Pricing</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="bedrooms" className="text-xs uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="bedrooms" className="text-xs font-medium text-foreground">
                 Bedrooms
               </Label>
               <Input
@@ -363,7 +354,7 @@ export default function UpdateListing() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="bathrooms" className="text-xs uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="bathrooms" className="text-xs font-medium text-foreground">
                 Bathrooms
               </Label>
               <Input
@@ -379,22 +370,22 @@ export default function UpdateListing() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="area" className="text-xs uppercase tracking-wider text-muted-foreground">
-                Super Built-up Area (sq.ft)
+              <Label htmlFor="area" className="text-xs font-medium text-foreground">
+                Built-up Area (sq.ft)
               </Label>
               <Input
                 type="number"
                 id="area"
                 min={100}
-                value={formData.area || 1850}
+                value={formData.area || 1450}
                 onChange={handleChange}
                 className="rounded-xl bg-background"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="regularPrice" className="text-xs uppercase tracking-wider text-muted-foreground">
-                Price {formData.type === 'rent' ? '(₹/mo)' : '(₹)'}
+              <Label htmlFor="regularPrice" className="text-xs font-medium text-foreground">
+                {formData.type === 'rent' ? 'Monthly Rent (₹)' : 'Regular Price (₹)'}
               </Label>
               <Input
                 type="number"
@@ -405,15 +396,15 @@ export default function UpdateListing() {
                 onChange={handleChange}
                 className="rounded-xl bg-background font-semibold"
               />
-              <span className="text-[10px] text-muted-foreground block truncate">
+              <span className="text-[11px] text-muted-foreground block truncate">
                 {formatPrice(formData.regularPrice)}
               </span>
             </div>
 
             {formData.offer && (
               <div className="space-y-1.5">
-                <Label htmlFor="discountPrice" className="text-xs uppercase tracking-wider text-accent font-semibold">
-                  Promotional Price (₹)
+                <Label htmlFor="discountPrice" className="text-xs font-medium text-brand">
+                  Offer Price (₹)
                 </Label>
                 <Input
                   type="number"
@@ -422,9 +413,9 @@ export default function UpdateListing() {
                   required
                   value={formData.discountPrice}
                   onChange={handleChange}
-                  className="rounded-xl bg-background font-semibold text-accent border-accent/40"
+                  className="rounded-xl bg-background font-semibold"
                 />
-                <span className="text-[10px] text-accent block truncate">
+                <span className="text-[11px] text-brand block truncate">
                   {formatPrice(formData.discountPrice)}
                 </span>
               </div>
@@ -432,13 +423,11 @@ export default function UpdateListing() {
           </div>
         </div>
 
-        <div className="p-8 rounded-2xl bg-card border border-border/80 space-y-6">
+        <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border space-y-5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">
-              04 / Photography Portfolio
-            </span>
+            <h2 className="text-sm font-semibold text-foreground">Photos</h2>
             <span className="text-xs text-muted-foreground">
-              {formData.imageUrls.length} / 5 Uploaded (Max 2MB each)
+              {formData.imageUrls.length} / 5 added
             </span>
           </div>
 
@@ -454,9 +443,9 @@ export default function UpdateListing() {
             <Button
               type="button"
               variant="outline"
-              disabled={uploading || files.length === 0 || formData.imageUrls.length >= 5}
+              disabled={uploading || !files || files.length === 0 || formData.imageUrls.length >= 5}
               onClick={handleImageSubmit}
-              className="rounded-xl text-xs uppercase tracking-wider shrink-0 gap-2 h-10"
+              className="rounded-xl text-xs font-medium shrink-0 gap-2 h-10"
             >
               {uploading ? (
                 <>
@@ -464,26 +453,56 @@ export default function UpdateListing() {
                 </>
               ) : (
                 <>
-                  <Upload className="h-4 w-4" /> Attach Files
+                  <Upload className="h-4 w-4" /> Upload Files
                 </>
               )}
             </Button>
           </div>
 
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <LinkIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                type="url"
+                placeholder="Or paste a direct image URL (https://...)"
+                value={imageUrlInput}
+                onChange={(e) => setImageUrlInput(e.target.value)}
+                className="pl-9 rounded-xl bg-background text-xs"
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!imageUrlInput.trim() || formData.imageUrls.length >= 5}
+              onClick={handleAddImageUrl}
+              className="rounded-xl text-xs font-medium shrink-0 h-10"
+            >
+              Add URL
+            </Button>
+          </div>
+
+          {imageUploadError && (
+            <p className="text-xs text-destructive font-medium">{imageUploadError}</p>
+          )}
+
           {formData.imageUrls.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-2">
               {formData.imageUrls.map((url, idx) => (
-                <div key={url} className="relative aspect-square rounded-xl overflow-hidden border border-border group">
-                  <img src={url} alt={`Upload ${idx}`} className="h-full w-full object-cover" />
+                <div
+                  key={`${url}-${idx}`}
+                  className="relative aspect-square rounded-xl overflow-hidden border border-border group"
+                >
+                  <img src={url} alt={`Property ${idx + 1}`} className="h-full w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => handleRemoveImage(idx)}
+                    aria-label="Remove photo"
                     className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-background/90 text-foreground flex items-center justify-center shadow"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                   {idx === 0 && (
-                    <span className="absolute bottom-1.5 left-1.5 bg-foreground/90 text-background text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded-sm">
+                    <span className="absolute bottom-1.5 left-1.5 bg-foreground/90 text-background text-[10px] font-semibold px-2 py-0.5 rounded">
                       Cover
                     </span>
                   )}
@@ -503,14 +522,14 @@ export default function UpdateListing() {
           type="submit"
           size="lg"
           disabled={loading || uploading}
-          className="w-full py-6 rounded-xl text-xs uppercase tracking-widest font-semibold"
+          className="w-full h-12 rounded-xl text-xs font-semibold"
         >
           {loading ? (
             <span className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" /> Saving Changes...
+              <Loader2 className="h-4 w-4 animate-spin" /> Saving changes...
             </span>
           ) : (
-            'Save Changes & Inscribe Record'
+            'Save Changes'
           )}
         </Button>
       </form>

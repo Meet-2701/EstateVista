@@ -1,110 +1,104 @@
 import { Link } from 'react-router-dom';
+import { ShieldCheck, Building2, Users, LineChart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function About() {
-  const principles = [
+  const highlights = [
     {
-      number: '01',
-      title: 'Architectural Integrity',
-      desc: 'We curate homes defined by deliberate spatial planning, natural light orientation, and enduring materials rather than ephemeral trends.',
+      icon: Building2,
+      title: 'Quality over clutter',
+      desc: 'Each property includes clear floor dimensions, accurate photos, and straightforward contract details—no duplicate spam listings.',
     },
     {
-      number: '02',
-      title: 'Bespoke Verification',
-      desc: 'Every deed, deed restriction, and owner identity undergoes legal verification before public cataloging to ensure seamless escrow.',
+      icon: ShieldCheck,
+      title: 'Transparent details',
+      desc: 'Upfront pricing in Indian Rupees, per-square-foot benchmarks, and registration references where applicable.',
     },
     {
-      number: '03',
-      title: 'Discreet Discovery',
-      desc: 'Connecting discerning buyers directly with authenticated hosts and estates without intrusive intermediary broker networks.',
+      icon: Users,
+      title: 'Direct owner connection',
+      desc: 'Schedule an on-site visit or send an inquiry straight to the property owner without middleman call centers.',
     },
     {
-      number: '04',
-      title: 'Preserving Heritage',
-      desc: 'Championing both mid-century masterworks, historic urban conversions, and carbon-conscious modern architectural builds.',
+      icon: LineChart,
+      title: 'Practical financing tools',
+      desc: 'Built-in EMI and down-payment modeling on every sale listing so you can evaluate real monthly costs right away.',
     },
   ];
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
-      {/* Editorial Header */}
-      <section className="py-24 sm:py-32 px-6 sm:px-8 border-b border-border/70 text-center max-w-4xl mx-auto">
-        <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-semibold block mb-4">
-          Manifesto & Heritage
-        </span>
-        <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-light tracking-tight leading-[1.1]">
-          We curate spaces that inspire quiet permanence.
+      <section className="py-16 sm:py-24 px-5 sm:px-8 border-b border-border text-center max-w-4xl mx-auto">
+        <p className="text-xs uppercase tracking-widest text-brand font-semibold mb-3">
+          About EstateVista
+        </p>
+        <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-normal tracking-tight leading-[1.12]">
+          A calmer, clearer way to buy, rent, and list homes.
         </h1>
-        <p className="mt-8 text-sm sm:text-base text-muted-foreground font-light max-w-2xl mx-auto leading-relaxed">
-          EstateVista was founded to transcend generic real estate feeds. We treat residential architecture as enduring culture, connecting custodians of remarkable properties with those who appreciate them.
+        <p className="mt-6 text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+          EstateVista brings together well-designed homes across leading Indian cities and international destinations, pairing clean presentation with practical tools for buyers, tenants, and property owners.
         </p>
       </section>
 
-      {/* Featured Editorial Split */}
-      <section className="py-24 max-w-7xl mx-auto px-6 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 space-y-6">
-            <span className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
-              The Standard
-            </span>
+      <section className="py-16 sm:py-20 max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-5 space-y-5">
             <h2 className="font-serif text-3xl sm:text-4xl font-normal leading-snug">
-              Every residence in our catalog represents a considered viewpoint.
+              Built for real decisions, not endless scrolling.
             </h2>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Mainstream platforms celebrate sheer quantity, resulting in bloated, unverified listings. We intentionally limit our active index to residences where architectural intent is palpable.
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              Traditional property portals bury important details behind pop-ups, duplicate broker uploads, and vague pricing. We focus on accurate specifications, crisp photography, and honest numbers.
             </p>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              From cantilevered glass pavilions in the hills to restored brownstones and contemporary urban penthouses, our standard remains singular: authentic quality.
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              Whether you&apos;re comparing urban apartments, looking for a long-term rental, or listing your own property, everything you need is available in one clean workspace.
             </p>
           </div>
 
-          <div className="lg:col-span-7 aspect-[16/10] rounded-2xl overflow-hidden bg-muted border border-border/70 shadow-lg">
+          <div className="lg:col-span-7 aspect-[16/10] rounded-2xl overflow-hidden bg-muted border border-border">
             <img
-              src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=85"
-              alt="Curated Architecture"
+              src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=85"
+              alt="Contemporary residence with pool"
               className="w-full h-full object-cover"
             />
           </div>
         </div>
       </section>
 
-      {/* 4 Pillars Grid */}
-      <section className="py-24 bg-card border-y border-border/70">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8">
-          <div className="max-w-2xl mb-16">
-            <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-semibold block mb-2">
-              Foundations
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-normal">Our Guiding Tenets</h2>
+      <section className="py-16 sm:py-20 bg-card border-y border-border">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="max-w-xl mb-12">
+            <h2 className="font-serif text-3xl sm:text-4xl font-normal">What sets us apart</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {principles.map((p) => (
-              <div key={p.number} className="space-y-4 pt-6 border-t border-border/60">
-                <span className="font-mono text-xs text-muted-foreground tracking-widest">{p.number}</span>
-                <h3 className="font-serif text-xl font-normal text-foreground">{p.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {highlights.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="space-y-3 pt-5 border-t border-border">
+                  <Icon className="h-5 w-5 text-brand" />
+                  <h3 className="font-serif text-xl font-normal text-foreground">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Private Acquisition Call */}
-      <section className="py-24 max-w-3xl mx-auto px-6 text-center space-y-6">
-        <h2 className="font-serif text-3xl sm:text-4xl font-normal">Begin Your Exploration</h2>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Access the public index of residences or submit your private architectural holding for consideration.
+      <section className="py-16 sm:py-20 max-w-2xl mx-auto px-5 text-center space-y-5">
+        <h2 className="font-serif text-3xl sm:text-4xl font-normal">Ready to get started?</h2>
+        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+          Explore available homes across all categories or publish your property in minutes.
         </p>
-        <div className="pt-2 flex justify-center gap-4">
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
           <Link to="/search">
-            <Button size="lg" className="rounded-xl px-7 text-xs uppercase tracking-wider font-semibold">
-              Explore Active Residences
+            <Button size="lg" className="rounded-xl px-7 text-xs font-semibold">
+              Browse Properties
             </Button>
           </Link>
           <Link to="/create-listing">
-            <Button size="lg" variant="outline" className="rounded-xl px-7 text-xs uppercase tracking-wider font-semibold">
-              Submit a Holding
+            <Button size="lg" variant="outline" className="rounded-xl px-7 text-xs font-semibold">
+              List a Property
             </Button>
           </Link>
         </div>
