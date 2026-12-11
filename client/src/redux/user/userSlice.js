@@ -10,13 +10,20 @@ const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
+    clearAuthError: (state) => {
+      state.error = null;
+      state.loading = false;
+    },
     signInStart: (state) => {
       state.loading = true;
+      state.error = null;
     },
     signInSuccess: (state, action) => {
-      state.currentUser = action.payload;
+      if (action.payload && action.payload._id) {
+        state.currentUser = action.payload;
+        state.error = null;
+      }
       state.loading = false;
-      state.error = null;
     },
     signInFailure: (state, action) => {
       state.error = action.payload;
@@ -24,11 +31,14 @@ const userSlice = createSlice({
     },
     updateUserStart: (state) => {
       state.loading = true;
+      state.error = null;
     },
     updateUserSuccess: (state, action) => {
-      state.currentUser = action.payload;
+      if (action.payload && action.payload._id) {
+        state.currentUser = action.payload;
+        state.error = null;
+      }
       state.loading = false;
-      state.error = null;
     },
     updateUserFailure: (state, action) => {
       state.error = action.payload;
@@ -36,6 +46,7 @@ const userSlice = createSlice({
     },
     deleteUserStart: (state) => {
       state.loading = true;
+      state.error = null;
     },
     deleteUserSuccess: (state) => {
       state.currentUser = null;
@@ -48,6 +59,7 @@ const userSlice = createSlice({
     },
     signOutUserStart: (state) => {
       state.loading = true;
+      state.error = null;
     },
     signOutUserSuccess: (state) => {
       state.currentUser = null;
@@ -62,6 +74,7 @@ const userSlice = createSlice({
 });
 
 export const {
+  clearAuthError,
   signInStart,
   signInSuccess,
   signInFailure,

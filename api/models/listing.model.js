@@ -5,14 +5,17 @@ const listingSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
     },
     description: {
       type: String,
       required: true,
+      trim: true,
     },
     address: {
       type: String,
       required: true,
+      trim: true,
     },
     regularPrice: {
       type: Number,
@@ -54,10 +57,9 @@ const listingSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    // 99acres inspired property attributes
     area: {
       type: Number,
-      default: 1850, // in sq.ft
+      default: 1850,
     },
     possession: {
       type: String,
@@ -65,15 +67,15 @@ const listingSchema = new mongoose.Schema(
     },
     reraId: {
       type: String,
-      default: 'PRM/KA/RERA/1251/310/PR/171015',
+      default: '',
     },
     facing: {
       type: String,
-      default: 'East Facing (Vastu Compliant)',
+      default: '',
     },
     floor: {
       type: String,
-      default: 'Higher Floor',
+      default: '',
     },
   },
   { timestamps: true }

@@ -1,27 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 
-const quickLinks = [
-  { label: 'Curated Portfolio', href: '/' },
-  { label: 'All Residences', href: '/search' },
-  { label: 'Architectural Heritage', href: '/about' },
-  { label: 'Special Opportunities', href: '/search?offer=true' },
+const exploreLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'All Properties', href: '/search' },
+  { label: 'Special Offers', href: '/search?offer=true' },
+  { label: 'About', href: '/about' },
 ];
 
-const categories = [
-  { label: 'Prime Estates for Sale', href: '/search?type=sale' },
-  { label: 'Executive Long-Term Leases', href: '/search?type=rent' },
-  { label: 'Furnished Residences', href: '/search?furnished=true' },
-  { label: 'Dedicated Parking Estates', href: '/search?parking=true' },
-];
-
-const legal = [
-  { label: 'Privacy Accord', href: '#' },
-  { label: 'Terms of Representation', href: '#' },
-  { label: 'Regulatory Filings', href: '#' },
+const categoryLinks = [
+  { label: 'Homes for Sale', href: '/search?type=sale' },
+  { label: 'Homes for Rent', href: '/search?type=rent' },
+  { label: 'Furnished', href: '/search?furnished=true' },
+  { label: 'With Parking', href: '/search?parking=true' },
 ];
 
 export function Footer() {
@@ -33,103 +27,97 @@ export function Footer() {
     if (email.trim()) {
       setSubscribed(true);
       setEmail('');
+      toast.success('Subscribed to new listing alerts.');
       setTimeout(() => setSubscribed(false), 3500);
     }
   };
 
   return (
-    <footer className="relative mt-auto border-t border-border/80 bg-card text-foreground">
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12">
-          {/* Brand & Manifesto (4 cols) */}
-          <div className="lg:col-span-5 space-y-5">
+    <footer className="mt-auto border-t border-border bg-card text-foreground">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-5 space-y-3.5">
             <Link to="/" className="inline-block">
-              <span className="font-serif text-2xl tracking-[0.18em] uppercase font-light text-foreground">
-                Estate<span className="font-semibold text-accent">Vista</span>
+              <span className="font-serif text-2xl tracking-[0.1em] uppercase font-medium text-foreground">
+                Estate<span className="text-brand font-semibold">Vista</span>
               </span>
             </Link>
-            <p className="text-xs sm:text-sm text-muted-foreground font-light leading-relaxed max-w-sm">
-              An architectural marketplace dedicated to curated residential holdings, waterfront estates, and historic urban lofts.
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+              Discover verified homes, apartments, and villas for sale and rent with transparent pricing and direct owner contact.
             </p>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
-              <Globe className="h-3.5 w-3.5 text-accent" />
-              <span className="tracking-wide">Global representation across premier international metropolitan markets.</span>
-            </div>
           </div>
 
-          {/* Catalog Routing (2 cols) */}
-          <div className="lg:col-span-2 space-y-4">
-            <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground block">
-              The Catalog
-            </span>
-            <ul className="space-y-2.5 text-xs">
-              {quickLinks.map((item) => (
+          <div className="lg:col-span-2 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+              Explore
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {exploreLinks.map((item) => (
                 <li key={item.label}>
                   <Link
                     to={item.href}
-                    className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <ArrowRight className="h-2.5 w-2.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-accent" />
-                    <span>{item.label}</span>
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Categories (2 cols) */}
-          <div className="lg:col-span-2 space-y-4">
-            <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground block">
+          <div className="lg:col-span-2 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               Categories
-            </span>
-            <ul className="space-y-2.5 text-xs">
-              {categories.map((item) => (
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {categoryLinks.map((item) => (
                 <li key={item.label}>
                   <Link
                     to={item.href}
-                    className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <ArrowRight className="h-2.5 w-2.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-accent" />
-                    <span>{item.label}</span>
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Private Dispatch (3 cols) */}
-          <div className="lg:col-span-3 space-y-4">
-            <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground block">
-              The Private Dispatch
-            </span>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Curated off-market debuts, architectural retrospectives, and capital forecasts.
+          <div className="lg:col-span-3 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+              Listing Alerts
+            </h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Get notified when new homes and price drops are added.
             </p>
-            <form onSubmit={handleSubscribe} className="space-y-2">
+            <form onSubmit={handleSubscribe} className="flex gap-2">
               <Input
                 type="email"
-                placeholder="Enter email address..."
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="rounded-xl text-xs bg-background h-10"
+                className="rounded-xl text-sm bg-background h-10"
               />
-              <Button type="submit" size="sm" className="w-full rounded-xl text-xs uppercase tracking-wider font-semibold h-9">
-                {subscribed ? 'Inscribed in Dispatch' : 'Subscribe to Dispatch'}
+              <Button type="submit" size="sm" className="rounded-xl text-xs font-semibold h-10 px-4 shrink-0">
+                {subscribed ? 'Joined' : 'Join'}
               </Button>
             </form>
           </div>
         </div>
 
-        {/* Hairline Bottom Bar */}
-        <div className="mt-16 pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-muted-foreground">
-          <p>© {new Date().getFullYear()} EstateVista Group Inc. Designed for discerning architecture.</p>
+        <div className="mt-12 pt-6 border-t border-border/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+          <p>© {new Date().getFullYear()} EstateVista. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            {legal.map((item) => (
-              <a key={item.label} href={item.href} className="hover:text-foreground transition-colors">
-                {item.label}
-              </a>
-            ))}
+            <Link to="/search" className="hover:text-foreground transition-colors">
+              Browse Properties
+            </Link>
+            <Link to="/create-listing" className="hover:text-foreground transition-colors">
+              List a Property
+            </Link>
+            <Link to="/about" className="hover:text-foreground transition-colors">
+              About
+            </Link>
           </div>
         </div>
       </div>

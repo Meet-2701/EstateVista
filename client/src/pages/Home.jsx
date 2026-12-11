@@ -1,9 +1,36 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ArrowRight, ShieldCheck, Compass, Sparkles, Building2, CheckCircle2 } from 'lucide-react';
+import { Search, ArrowRight, MapPin } from 'lucide-react';
 import ListingItem from '@/components/ListingItem';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+
+const POPULAR_CITIES = [
+  'Mumbai',
+  'Gurugram',
+  'Bengaluru',
+  'New Delhi',
+  'Hyderabad',
+  'Goa',
+];
+
+function SectionSkeleton() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="rounded-2xl border border-border bg-card overflow-hidden">
+          <Skeleton className="aspect-[16/10] w-full rounded-none" />
+          <div className="p-5 space-y-3">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-3.5 w-2/3" />
+            <Skeleton className="h-4 w-full mt-2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   const [offerListings, setOfferListings] = useState([]);
@@ -11,38 +38,53 @@ export default function Home() {
   const [rentListings, setRentListings] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Search console state in hero
   const [heroSearch, setHeroSearch] = useState('');
   const [heroTab, setHeroTab] = useState('all');
 
   const navigate = useNavigate();
 
   useEffect(() => {
+    let active = true;
     const fetchAllCollections = async () => {
       try {
         setLoading(true);
-        // Fetch offer listings
-        const resOffer = await fetch('/api/listing/get?offer=true&limit=4');
-        const dataOffer = await resOffer.json();
-        if (Array.isArray(dataOffer)) setOfferListings(dataOffer);
+        const [resOffer, resSale, resRent] = await Promise.all([
+          fetch('/api/listing/get?offer=true&limit=3'),
+          fetch('/api/listing/get?type=sale&limit=6'),
+          fetch('/api/listing/get?type=rent&limit=6'),
+        ]);
 
-        // Fetch rent listings
-        const resRent = await fetch('/api/listing/get?type=rent&limit=4');
-        const dataRent = await resRent.json();
-        if (Array.isArray(dataRent)) setRentListings(dataRent);
+        const [dataOffer, dataSale, dataRent] = await Promise.all([
+          resOffer.json(),
+          resSale.json(),
+          resRent.json(),
+        ]);
 
-        // Fetch sale listings
-        const resSale = await fetch('/api/listing/get?type=sale&limit=4');
-        const dataSale = await resSale.json();
-        if (Array.isArray(dataSale)) setSaleListings(dataSale);
+        if (!active) return;
+        const offers = Array.isArray(dataOffer) ? dataOffer : [];
+        const offerIds = new Set(offers.map((item) => item._id));
+
+        const uniqueSales = Array.isArray(dataSale)
+          ? dataSale.filter((item) => !offerIds.has(item._id)).slice(0, 3)
+          : [];
+        const uniqueRents = Array.isArray(dataRent)
+          ? dataRent.filter((item) => !offerIds.has(item._id)).slice(0, 3)
+          : [];
+
+        setOfferListings(offers);
+        setSaleListings(uniqueSales.length > 0 ? uniqueSales : (Array.isArray(dataSale) ? dataSale.slice(0, 3) : []));
+        setRentListings(uniqueRents.length > 0 ? uniqueRents : (Array.isArray(dataRent) ? dataRent.slice(0, 3) : []));
       } catch (err) {
-        console.error('Error loading collections:', err);
+        console.error('Error loading properties:', err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchAllCollections();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleHeroSearch = (e) => {
@@ -54,47 +96,43 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
-      {/* 1. CINEMATIC EDITORIAL HERO */}
-      <section className="relative min-h-[78vh] flex items-center justify-center overflow-hidden bg-neutral-950 text-white">
+    <div className="flex flex-col bg-background text-foreground">
+      {/* Hero */}
+      <section className="relative h-[540px] sm:h-[600px] flex items-center justify-center overflow-hidden bg-neutral-950 text-white">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85"
-            alt="Architectural Masterpiece"
-            className="w-full h-full object-cover opacity-60"
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85"
+            alt="Contemporary glass villa at twilight"
+            className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-neutral-950/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/45 to-black/75" />
         </div>
 
-        <div className="relative z-10 max-w-5xl mx-auto px-6 py-20 text-center flex flex-col items-center">
-          <span className="text-[11px] uppercase tracking-[0.28em] text-white/80 font-medium mb-3">
-            The Private Architectural Collection
-          </span>
-
-          <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-light tracking-tight text-white max-w-4xl leading-[1.08]">
-            Exceptional Spaces. <br />
-            <span className="italic font-light">Unrivaled Living.</span>
+        <div className="relative z-10 w-full max-w-4xl mx-auto px-5 sm:px-8 text-center flex flex-col items-center">
+          <h1 className="font-serif text-4xl sm:text-6xl font-normal tracking-tight text-white leading-[1.08]">
+            Spaces designed for <br className="hidden sm:inline" />
+            <span className="italic font-light">modern living.</span>
           </h1>
 
-          <p className="mt-5 text-sm sm:text-base text-white/70 max-w-xl font-light tracking-wide leading-relaxed">
-            Curated residences, coastal estates, and historic lofts selected for their architectural pedigree and enduring craftsmanship.
+          <p className="mt-4 text-sm sm:text-base text-white/85 max-w-lg leading-relaxed">
+            Browse verified apartments, villas, and signature homes for sale and rent across top cities.
           </p>
 
-          {/* Floating Search Console */}
-          <div className="mt-10 w-full max-w-2xl bg-background/95 backdrop-blur-xl rounded-2xl p-3 text-foreground shadow-2xl border border-white/10">
-            <div className="flex items-center gap-1 pb-2.5 mb-2.5 border-b border-border/60">
+          {/* Search Card */}
+          <div className="mt-8 w-full max-w-2xl bg-card text-foreground rounded-2xl p-2.5 sm:p-3 shadow-2xl border border-border/50">
+            <div className="flex items-center gap-1 pb-2.5 mb-2.5 border-b border-border/70 px-1">
               {[
-                { id: 'all', label: 'All Residences' },
-                { id: 'sale', label: 'For Purchase' },
-                { id: 'rent', label: 'For Lease' },
+                { id: 'all', label: 'All' },
+                { id: 'sale', label: 'Buy' },
+                { id: 'rent', label: 'Rent' },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setHeroTab(tab.id)}
-                  className={`px-3.5 py-1 rounded-lg text-xs uppercase tracking-wider font-semibold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                     heroTab === tab.id
-                      ? 'bg-foreground text-background'
+                      ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -103,12 +141,15 @@ export default function Home() {
               ))}
             </div>
 
-            <form onSubmit={handleHeroSearch} className="flex flex-col sm:flex-row items-center gap-2">
+            <form
+              onSubmit={handleHeroSearch}
+              className="flex flex-col sm:flex-row items-center gap-2"
+            >
               <div className="relative flex-1 w-full">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="text"
-                  placeholder="Search city, locality, project (e.g. Worli, Golf Course Rd, Koramangala)..."
+                  placeholder="Search city, locality, or property name..."
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
                   className="w-full bg-transparent pl-10 pr-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
@@ -117,64 +158,66 @@ export default function Home() {
 
               <Button
                 type="submit"
-                className="w-full sm:w-auto rounded-xl px-6 py-2 text-xs uppercase tracking-widest font-semibold h-10 shadow-sm"
+                className="w-full sm:w-auto rounded-xl px-6 h-10 text-xs font-semibold"
               >
-                Discover
+                Search
               </Button>
             </form>
-          </div>
-
-          {/* Subtle Trust Badges */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs text-white/70 tracking-wider uppercase font-medium">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-white/80" />
-              <span>100% RERA Verified</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-white/80" />
-              <span>Zero Brokerage Allotments</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-white/80" />
-              <span>Private Client Concierge</span>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. SPECIAL ACQUISITIONS & PRIVILEGED OFFERS */}
-      {offerListings && offerListings.length > 0 && (
+      {/* Quick Location Strip */}
+      <section className="border-b border-border bg-card">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center gap-2.5 overflow-x-auto scrollbar-hide">
+          <span className="text-xs font-medium text-muted-foreground shrink-0 flex items-center gap-1.5 mr-1">
+            <MapPin className="h-3.5 w-3.5 text-brand" />
+            <span>Explore cities:</span>
+          </span>
+          {POPULAR_CITIES.map((city) => (
+            <Link
+              key={city}
+              to={`/search?searchTerm=${encodeURIComponent(city)}`}
+              className="px-3.5 py-1.5 rounded-full border border-border bg-background hover:bg-accent text-xs font-medium text-foreground transition-colors shrink-0"
+            >
+              {city}
+            </Link>
+          ))}
+          <Link
+            to="/search"
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-brand hover:underline shrink-0 ml-auto"
+          >
+            View all →
+          </Link>
+        </div>
+      </section>
+
+      {/* Featured Offers */}
+      {(loading || offerListings.length > 0) && (
         <section className="py-16 sm:py-20 border-b border-border/70">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-border/60 gap-4">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
               <div>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-semibold block mb-1">
-                  Exclusive Privileges
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light text-foreground">
-                  Special Acquisitions & Curated Offers
+                <h2 className="font-serif text-3xl sm:text-4xl font-normal text-foreground">
+                  Featured Offers
                 </h2>
-                <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-                  Rare market opportunities featuring favored acquisition terms and private lease privileges.
+                <p className="text-sm text-muted-foreground mt-1">
+                  Homes currently listed below their initial asking price.
                 </p>
               </div>
               <Link
                 to="/search?offer=true"
-                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-semibold text-foreground hover:text-accent transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-brand transition-colors shrink-0"
               >
-                <span>Explore all offerings</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>View all offers</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="aspect-[4/3] w-full rounded-xl" />
-                ))}
-              </div>
+              <SectionSkeleton />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 {offerListings.map((listing) => (
                   <ListingItem key={listing._id} listing={listing} />
                 ))}
@@ -184,126 +227,32 @@ export default function Home() {
         </section>
       )}
 
-      {/* 3. EDITORIAL NARRATIVE & CRAFT STATEMENT */}
-      <section className="py-20 sm:py-24 border-b border-border/70 bg-card/60">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-5 space-y-6">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground font-semibold block">
-                The Heritage
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light leading-[1.18] text-foreground">
-                Living spaces shaped by light, materiality, and proportion.
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed font-light">
-                We believe true luxury is never loud. It lives in the precision of joinery, the deliberate framing of natural views, and the calm of considered architecture. Every home on EstateVista is curated with this ethos.
-              </p>
-              <div className="pt-2">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-foreground hover:text-accent transition-colors"
-                >
-                  <span>Read our philosophy</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 grid grid-cols-2 gap-4 sm:gap-6">
-              <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-muted border border-border/60 shadow-sm">
-                <img
-                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
-                  alt="Modern Villa"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-muted mt-8 border border-border/60 shadow-sm">
-                <img
-                  src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80"
-                  alt="Minimalist Interior"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. PRIME RESIDENCES FOR LEASE */}
-      {rentListings && rentListings.length > 0 && (
+      {/* Properties for Sale */}
+      {(loading || saleListings.length > 0) && (
         <section className="py-16 sm:py-20 border-b border-border/70">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-border/60 gap-4">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
               <div>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-semibold block mb-1">
-                  Private Leases
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light text-foreground">
-                  Prime Residences for Lease
+                <h2 className="font-serif text-3xl sm:text-4xl font-normal text-foreground">
+                  Homes for Sale
                 </h2>
-                <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-                  Refined city lofts, modernist retreats, and serviced penthouses available for discerning long-term residents.
-                </p>
-              </div>
-              <Link
-                to="/search?type=rent"
-                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-semibold text-foreground hover:text-accent transition-colors shrink-0"
-              >
-                <span>View all rentals</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="aspect-[4/3] w-full rounded-xl" />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {rentListings.map((listing) => (
-                  <ListingItem key={listing._id} listing={listing} />
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* 5. GENERATIONAL ESTATES FOR PURCHASE */}
-      {saleListings && saleListings.length > 0 && (
-        <section className="py-16 sm:py-20 border-b border-border/70">
-          <div className="max-w-7xl mx-auto px-6 sm:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-border/60 gap-4">
-              <div>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-semibold block mb-1">
-                  Acquisitions
-                </span>
-                <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light text-foreground">
-                  Estates for Purchase
-                </h2>
-                <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-                  Signature residential properties, historic estates, and prime architectural commissions.
+                <p className="text-sm text-muted-foreground mt-1">
+                  Apartments, independent villas, and heritage residences available to buy.
                 </p>
               </div>
               <Link
                 to="/search?type=sale"
-                className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-semibold text-foreground hover:text-accent transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-brand transition-colors shrink-0"
               >
-                <span>View all acquisitions</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>Browse all for sale</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="aspect-[4/3] w-full rounded-xl" />
-                ))}
-              </div>
+              <SectionSkeleton />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 {saleListings.map((listing) => (
                   <ListingItem key={listing._id} listing={listing} />
                 ))}
@@ -313,29 +262,84 @@ export default function Home() {
         </section>
       )}
 
-      {/* 6. BESPOKE PRIVATE CONCIERGE & ADVISORY */}
-      <section className="py-20 sm:py-24 bg-card">
-        <div className="max-w-5xl mx-auto px-6 sm:px-8 text-center space-y-6">
-          <span className="text-[10px] uppercase tracking-[0.28em] text-accent font-semibold">
-            Private Representation
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light text-foreground leading-tight">
-            Representing the World's Most Refined Homes
-          </h2>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed">
-            Whether seeking private representation to list an architectural masterpiece or acquiring a generational residence, our private client advisors operate with absolute discretion and market mastery.
-          </p>
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/search">
-              <Button className="rounded-xl px-8 py-6 text-xs uppercase tracking-widest font-semibold">
-                Explore Full Collection
-              </Button>
-            </Link>
-            <Link to="/about">
-              <Button variant="outline" className="rounded-xl px-8 py-6 text-xs uppercase tracking-widest font-semibold">
-                Our Advisory Practice
-              </Button>
-            </Link>
+      {/* Homes for Rent */}
+      {(loading || rentListings.length > 0) && (
+        <section className="py-16 sm:py-20 border-b border-border/70">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
+              <div>
+                <h2 className="font-serif text-3xl sm:text-4xl font-normal text-foreground">
+                  Homes for Rent
+                </h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Move-in-ready apartments, duplexes, and retreats available on monthly lease.
+                </p>
+              </div>
+              <Link
+                to="/search?type=rent"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-brand transition-colors shrink-0"
+              >
+                <span>Browse all rentals</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            {loading ? (
+              <SectionSkeleton />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                {rentListings.map((listing) => (
+                  <ListingItem key={listing._id} listing={listing} />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Owner CTA Split */}
+      <section className="py-16 sm:py-20 bg-card/60">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-5 space-y-5">
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal leading-tight text-foreground">
+                Have a property to sell or lease?
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Publish your home in minutes with clear pricing, floor dimensions, and direct inquiries from verified buyers and tenants.
+              </p>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <Link to="/create-listing">
+                  <Button className="rounded-xl px-6 h-11 text-xs font-semibold">
+                    List Your Property
+                  </Button>
+                </Link>
+                <Link to="/search">
+                  <Button variant="outline" className="rounded-xl px-6 h-11 text-xs font-semibold">
+                    Explore All Listings
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-2 gap-4 sm:gap-5">
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted border border-border">
+                <img
+                  src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80"
+                  alt="Modern villa with swimming pool"
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted border border-border">
+                <img
+                  src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+                  alt="Sunlit modern interior living space"
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>

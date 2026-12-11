@@ -4,48 +4,52 @@
 
 @layer base {
   :root {
-    --background: 45 15% 98.5%; /* Soft Warm Alabaster */
-    --foreground: 240 10% 10%; /* Rich Charcoal Ink */
+    --background: 40 20% 98%;
+    --foreground: 240 8% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 10%;
+    --card-foreground: 240 8% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 10%;
-    --primary: 240 10% 12%; /* Deep Timeless Noir */
-    --primary-foreground: 0 0% 98%;
-    --secondary: 40 10% 95%; /* Muted Warm Gray */
-    --secondary-foreground: 240 10% 15%;
-    --muted: 40 8% 94%;
-    --muted-foreground: 240 4% 46%;
-    --accent: 38 35% 55%; /* Subtle Warm Champagne / Muted Brass */
-    --accent-foreground: 240 10% 10%;
-    --destructive: 0 72% 51%;
+    --popover-foreground: 240 8% 10%;
+    --primary: 240 8% 11%;
+    --primary-foreground: 0 0% 99%;
+    --secondary: 38 14% 94%;
+    --secondary-foreground: 240 8% 14%;
+    --muted: 38 12% 94%;
+    --muted-foreground: 240 4% 43%;
+    --accent: 38 14% 93%;
+    --accent-foreground: 240 8% 10%;
+    --brand: 33 44% 40%;
+    --brand-foreground: 0 0% 99%;
+    --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 240 10% 20%;
-    --radius: 0.625rem;
+    --border: 35 12% 88%;
+    --input: 35 12% 86%;
+    --ring: 240 8% 20%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%; /* Deep Obsidian */
-    --foreground: 0 0% 98%;
-    --card: 240 10% 6.5%; /* Refined Noir Card */
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 6.5%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%; /* Crisp White */
-    --primary-foreground: 240 10% 10%;
-    --secondary: 240 6% 14%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 6% 14%;
+    --background: 240 6% 7%;
+    --foreground: 40 10% 96%;
+    --card: 240 6% 10%;
+    --card-foreground: 40 10% 96%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 40 10% 96%;
+    --primary: 40 10% 96%;
+    --primary-foreground: 240 8% 10%;
+    --secondary: 240 5% 15%;
+    --secondary-foreground: 40 10% 96%;
+    --muted: 240 5% 15%;
     --muted-foreground: 240 5% 65%;
-    --accent: 38 40% 65%; /* Soft Champagne */
-    --accent-foreground: 240 10% 10%;
-    --destructive: 0 62% 40%;
+    --accent: 240 5% 16%;
+    --accent-foreground: 40 10% 96%;
+    --brand: 38 48% 66%;
+    --brand-foreground: 240 8% 10%;
+    --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 6% 18%;
-    --input: 240 6% 18%;
-    --ring: 0 0% 85%;
+    --border: 240 5% 18%;
+    --input: 240 5% 20%;
+    --ring: 40 10% 85%;
   }
 }
 
@@ -60,7 +64,7 @@
   }
 
   h1, h2, h3, h4 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 }
 
@@ -71,10 +75,6 @@
 
   .font-sans-clean {
     font-family: 'Inter', system-ui, sans-serif;
-  }
-
-  .glass-card {
-    @apply bg-card/90 backdrop-blur-md border border-border/80 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.4)];
   }
 
   .scrollbar-hide {

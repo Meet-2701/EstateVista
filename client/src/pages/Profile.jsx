@@ -16,6 +16,8 @@ import {
   deleteUserStart,
   deleteUserSuccess,
   signOutUserStart,
+  signOutUserSuccess,
+  signOutUserFailure,
 } from '../redux/user/userSlice';
 import {
   Camera,
@@ -35,14 +37,30 @@ import { toast } from 'sonner';
 
 export default function Profile() {
   const fileRef = useRef(null);
-  const { currentUser, loading, error } = useSelector((state) => state.user);
+  const { currentUser, loading } = useSelector((state) => state.user);
   const [file, setFile] = useState(undefined);
   const [filePerc, setFilePerc] = useState(0);
-  const [formData, setFormData] = useState({});
+  const [formData, setFormData] = useState({
+    username: currentUser?.username || '',
+    email: currentUser?.email || '',
+    password: '',
+    avatar: currentUser?.avatar || '',
+  });
   const [userListings, setUserListings] = useState([]);
   const [loadingListings, setLoadingListings] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (currentUser) {
+      setFormData((prev) => ({
+        ...prev,
+        username: currentUser.username || '',
+        email: currentUser.email || '',
+        avatar: prev.avatar || currentUser.avatar || '',
+      }));
+    }
+  }, [currentUser]);
 
   useEffect(() => {
     if (file) {
@@ -56,37 +74,52 @@ export default function Profile() {
     }
   }, [currentUser?._id]);
 
-  const handleFileUpload = (file) => {
+  const handleFileUpload = (selectedFile) => {
     const storage = getStorage(app);
-    const fileName = new Date().getTime() + file.name;
+    const fileName = new Date().getTime() + selectedFile.name;
     const storageRef = ref(storage, fileName);
-    const uploadTask = uploadBytesResumable(storageRef, file);
+    const uploadTask = uploadBytesResumable(storageRef, selectedFile);
 
     uploadTask.on(
       'state_changed',
       (snapshot) => {
-        const progress =
-          (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
         setFilePerc(Math.round(progress));
       },
-      (err) => {
-        toast.error('Image upload failed (< 2MB file required)');
+      () => {
+        setFilePerc(0);
+        toast.error('Image upload failed. Please choose an image under 2MB.');
       },
       () => {
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
           setFormData((prev) => ({ ...prev, avatar: downloadURL }));
-          toast.success('Avatar ready. Click Save Changes.');
+          setFilePerc(100);
+          toast.success('Photo uploaded. Click Save Changes to apply.');
         });
       }
     );
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.id]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.password && formData.password.length < 6) {
+      toast.error('New password must be at least 6 characters long.');
+      return;
+    }
+
+    const payload = {
+      username: formData.username.trim(),
+      email: formData.email.trim(),
+      avatar: formData.avatar,
+    };
+    if (formData.password) {
+      payload.password = formData.password;
+    }
+
     try {
       dispatch(updateUserStart());
       const res = await fetch(`/api/user/update/${currentUser._id}`, {
@@ -94,37 +127,45 @@ export default function Profile() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (data.success === false) {
+      if (!res.ok || data.success === false) {
         dispatch(updateUserFailure(data.message));
-        toast.error(data.message);
+        toast.error(data.message || 'Unable to update profile.');
         return;
       }
 
       dispatch(updateUserSuccess(data));
-      toast.success('Profile details updated successfully');
+      setFormData((prev) => ({ ...prev, password: '' }));
+      toast.success('Profile updated');
     } catch (err) {
       dispatch(updateUserFailure(err.message));
-      toast.error(err.message);
+      toast.error('Unable to reach server.');
     }
   };
 
   const handleDeleteUser = async () => {
-    if (!window.confirm('Are you sure you wish to permanently close this account?')) return;
+    if (
+      !window.confirm(
+        'Are you sure you want to permanently delete your account and all your listings?'
+      )
+    ) {
+      return;
+    }
     try {
       dispatch(deleteUserStart());
       const res = await fetch(`/api/user/delete/${currentUser._id}`, {
         method: 'DELETE',
       });
       const data = await res.json();
-      if (data.success === false) {
+      if (!res.ok || data.success === false) {
         dispatch(deleteUserFailure(data.message));
-        toast.error(data.message);
+        toast.error(data.message || 'Could not delete account.');
         return;
       }
       dispatch(deleteUserSuccess(data));
+      toast.success('Account deleted');
       navigate('/');
     } catch (err) {
       dispatch(deleteUserFailure(err.message));
@@ -136,14 +177,15 @@ export default function Profile() {
       dispatch(signOutUserStart());
       const res = await fetch('/api/auth/signout');
       const data = await res.json();
-      if (data.success === false) {
-        dispatch(deleteUserFailure(data.message));
+      if (!res.ok || data.success === false) {
+        dispatch(signOutUserFailure(data.message));
         return;
       }
-      dispatch(deleteUserSuccess(data));
+      dispatch(signOutUserSuccess());
+      toast.success('Logged out');
       navigate('/');
     } catch (err) {
-      dispatch(deleteUserFailure(err.message));
+      dispatch(signOutUserFailure(err.message));
     }
   };
 
@@ -156,51 +198,52 @@ export default function Profile() {
         setUserListings(data);
       }
       setLoadingListings(false);
-    } catch (err) {
+    } catch {
       setLoadingListings(false);
     }
   };
 
   const handleListingDelete = async (listingId) => {
-    if (!window.confirm('Are you sure you want to withdraw this residence?')) return;
+    if (!window.confirm('Delete this listing permanently?')) return;
     try {
       const res = await fetch(`/api/listing/delete/${listingId}`, {
         method: 'DELETE',
       });
       const data = await res.json();
-      if (data.success === false) {
-        toast.error(data.message);
+      if (!res.ok || data.success === false) {
+        toast.error(data.message || 'Could not delete listing.');
         return;
       }
       setUserListings((prev) => prev.filter((listing) => listing._id !== listingId));
-      toast.success('Residence withdrawn from public catalog');
+      toast.success('Listing deleted');
     } catch (err) {
       toast.error(err.message);
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-6 sm:px-8 py-12 space-y-12">
-      {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-border/70 gap-4">
+    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-12 space-y-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-6 border-b border-border gap-4">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.22em] text-accent font-semibold block mb-1">
-            Private Dashboard
-          </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-normal">Account & Portfolio</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl font-normal text-foreground">
+            Profile & My Listings
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            Manage your account details and published properties.
+          </p>
         </div>
         <Link to="/create-listing">
-          <Button className="gap-2 rounded-xl text-xs uppercase tracking-wider font-semibold">
+          <Button className="gap-2 rounded-xl text-xs font-semibold h-10 px-4">
             <Plus className="h-4 w-4" />
-            <span>Publish Residence</span>
+            <span>Add New Listing</span>
           </Button>
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Left Column: Account Profile (4 cols) */}
-        <div className="lg:col-span-4 p-8 rounded-2xl bg-card border border-border/80 space-y-6">
-          <div className="flex flex-col items-center text-center space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Account Details */}
+        <div className="lg:col-span-4 p-6 sm:p-7 rounded-2xl bg-card border border-border space-y-6">
+          <div className="flex flex-col items-center text-center space-y-3">
             <div
               className="relative group cursor-pointer"
               onClick={() => fileRef.current.click()}
@@ -212,7 +255,7 @@ export default function Profile() {
                 hidden
                 accept="image/*"
               />
-              <div className="h-24 w-24 rounded-full overflow-hidden border border-border shadow relative">
+              <div className="h-24 w-24 rounded-full overflow-hidden border border-border shadow-sm relative">
                 <img
                   src={formData.avatar || currentUser.avatar}
                   alt={currentUser.username}
@@ -230,46 +273,55 @@ export default function Profile() {
             </div>
 
             <div>
-              <h2 className="font-serif text-xl font-normal text-foreground">{currentUser.username}</h2>
+              <h2 className="font-serif text-xl font-normal text-foreground">
+                {currentUser.username}
+              </h2>
               <p className="text-xs text-muted-foreground">{currentUser.email}</p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          <form onSubmit={handleSubmit} className="space-y-4 pt-1">
             <div className="space-y-1.5">
-              <Label htmlFor="username" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="profile-username" className="text-xs font-medium text-foreground">
                 Username
               </Label>
               <Input
                 type="text"
-                id="username"
-                defaultValue={currentUser.username}
+                id="profile-username"
+                name="username"
+                value={formData.username}
                 onChange={handleChange}
+                required
                 className="rounded-xl h-10 text-xs bg-background"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                Email
+              <Label htmlFor="profile-email" className="text-xs font-medium text-foreground">
+                Email address
               </Label>
               <Input
                 type="email"
-                id="email"
-                defaultValue={currentUser.email}
+                id="profile-email"
+                name="email"
+                value={formData.email}
                 onChange={handleChange}
+                required
                 className="rounded-xl h-10 text-xs bg-background"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                New Password (optional)
+              <Label htmlFor="profile-password" className="text-xs font-medium text-foreground">
+                New password <span className="text-muted-foreground font-normal">(optional)</span>
               </Label>
               <Input
                 type="password"
-                id="password"
-                placeholder="••••••••"
+                id="profile-password"
+                name="password"
+                autoComplete="new-password"
+                placeholder="Leave blank to keep current"
+                value={formData.password}
                 onChange={handleChange}
                 className="rounded-xl h-10 text-xs bg-background"
               />
@@ -278,7 +330,7 @@ export default function Profile() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl text-xs uppercase tracking-wider font-semibold h-10 mt-2"
+              className="w-full rounded-xl text-xs font-semibold h-10 mt-2"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -290,13 +342,13 @@ export default function Profile() {
             </Button>
           </form>
 
-          <div className="pt-4 border-t border-border/60 flex items-center justify-between text-xs font-medium">
+          <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-medium">
             <button
               type="button"
               onClick={handleDeleteUser}
               className="text-destructive hover:underline"
             >
-              Close Account
+              Delete Account
             </button>
             <button
               type="button"
@@ -304,19 +356,17 @@ export default function Profile() {
               className="text-muted-foreground hover:text-foreground flex items-center gap-1"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Sign Out</span>
+              <span>Log out</span>
             </button>
           </div>
         </div>
 
-        {/* Right Column: Holdings Portfolio (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
+        {/* User Listings */}
+        <div className="lg:col-span-8 space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl font-normal text-foreground">
-              Published Residences
-            </h2>
+            <h2 className="font-serif text-2xl font-normal text-foreground">My Listings</h2>
             <span className="text-xs text-muted-foreground">
-              {userListings.length} {userListings.length === 1 ? 'Holding' : 'Holdings'}
+              {userListings.length} / 5 active
             </span>
           </div>
 
@@ -327,15 +377,15 @@ export default function Profile() {
               ))}
             </div>
           ) : userListings.length === 0 ? (
-            <div className="p-16 text-center rounded-2xl border border-dashed border-border/80 flex flex-col items-center">
-              <Building className="h-10 w-10 text-muted-foreground/40 mb-3" />
-              <h3 className="font-serif text-xl font-normal">No Published Residences</h3>
-              <p className="text-xs text-muted-foreground mt-1 mb-5 max-w-xs">
-                You have not yet cataloged any properties on EstateVista.
+            <div className="p-14 text-center rounded-2xl border border-dashed border-border bg-card/40 flex flex-col items-center">
+              <Building className="h-10 w-10 text-muted-foreground/45 mb-3" />
+              <h3 className="font-serif text-xl font-normal">No listings yet</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1 mb-5 max-w-xs">
+                Publish a property for sale or rent to manage it from here.
               </p>
               <Link to="/create-listing">
-                <Button size="sm" className="rounded-xl text-xs uppercase tracking-wider">
-                  Post Your First Holding
+                <Button size="sm" className="rounded-xl text-xs font-semibold px-4">
+                  Create Your First Listing
                 </Button>
               </Link>
             </div>
@@ -344,30 +394,36 @@ export default function Profile() {
               {userListings.map((listing) => (
                 <div
                   key={listing._id}
-                  className="p-4 rounded-xl bg-card border border-border/80 flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-foreground/30 transition-colors"
+                  className="p-4 rounded-xl bg-card border border-border flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-foreground/25 transition-colors"
                 >
-                  <div className="flex items-center gap-4 w-full sm:w-auto">
+                  <div className="flex items-center gap-4 w-full sm:w-auto min-w-0">
                     <img
-                      src={listing.imageUrls?.[0] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=200&q=80'}
+                      src={
+                        listing.imageUrls?.[0] ||
+                        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=200&q=80'
+                      }
                       alt={listing.name}
                       className="h-14 w-20 rounded-lg object-cover bg-muted shrink-0"
                     />
                     <div className="min-w-0 flex-1">
                       <Link
                         to={`/listing/${listing._id}`}
-                        className="font-serif text-base text-foreground hover:text-accent transition-colors line-clamp-1"
+                        className="font-serif text-base font-medium text-foreground hover:text-brand transition-colors line-clamp-1"
                       >
                         {listing.name}
                       </Link>
                       <p className="text-xs text-muted-foreground truncate">{listing.address}</p>
-                      <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-                        {listing.type === 'rent' ? 'Rental' : 'For Sale'} · {formatPrice(listing.offer ? listing.discountPrice : listing.regularPrice)}
+                      <span className="text-xs text-foreground font-medium">
+                        {listing.type === 'rent' ? 'For Rent' : 'For Sale'} ·{' '}
+                        {formatPrice(
+                          listing.offer ? listing.discountPrice : listing.regularPrice
+                        )}
                         {listing.type === 'rent' && '/mo'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
                     <Link to={`/listing/${listing._id}`}>
                       <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg">
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -384,6 +440,7 @@ export default function Profile() {
                       size="sm"
                       onClick={() => handleListingDelete(listing._id)}
                       className="text-destructive hover:text-destructive h-8 rounded-lg"
+                      aria-label="Delete listing"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>

@@ -28,9 +28,9 @@ const diverseListings = [
     facing: "West Facing (Direct Arabian Sea View)",
     floor: "42nd of 55 Floors",
     imageUrls: [
-      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=85",
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -103,9 +103,9 @@ const diverseListings = [
     facing: "North Facing",
     floor: "Ground + 1 Floor Independent Bungalow",
     imageUrls: [
-      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1600&q=85",
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -153,9 +153,9 @@ const diverseListings = [
     facing: "West Facing (Sea Breeze)",
     floor: "Ground Level Courtyard Villa",
     imageUrls: [
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -178,9 +178,9 @@ const diverseListings = [
     facing: "North-East Facing",
     floor: "Colonial Single-Level Courtyard Estate",
     imageUrls: [
-      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=85",
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -230,7 +230,7 @@ const diverseListings = [
     imageUrls: [
       "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=85",
-      "https://images.unsplash.com/photo-1502005229762-ee1b2b814a04?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -278,9 +278,9 @@ const diverseListings = [
     facing: "East Facing (Inner Garden View)",
     floor: "Traditional 2-Storey Machiya",
     imageUrls: [
-      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=85",
-      "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -303,9 +303,9 @@ const diverseListings = [
     facing: "South-West Facing (Mount Fuji View)",
     floor: "48th of 54 Floors",
     imageUrls: [
-      "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1600&q=85",
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -328,9 +328,9 @@ const diverseListings = [
     facing: "Panoramic Hillside Facing",
     floor: "2-Storey Country Podere",
     imageUrls: [
-      "https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=1600&q=85",
-      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1600&q=85",
     ],
   },
 
@@ -353,7 +353,7 @@ const diverseListings = [
     facing: "Village Green Facing",
     floor: "Historical Cottage",
     imageUrls: [
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1600&q=85",
+      "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85",
     ],
@@ -409,14 +409,14 @@ async function seed() {
     await Listing.deleteMany({});
     console.log('Cleared previous database entries.');
 
-    // Inscribe new diverse listings with Indian Rupee figures and 99acres property features
+    // Insert sample listings
     const preparedListings = diverseListings.map(item => ({
       ...item,
       userRef: userId,
     }));
 
     const inserted = await Listing.insertMany(preparedListings);
-    console.log(`\nSuccessfully inscribed ${inserted.length} diverse architectural residences in Indian Rupees (₹)!\n`);
+    console.log(`\nSeeded ${inserted.length} sample listings:\n`);
 
     inserted.forEach((l, idx) => {
       const priceStr = l.type === 'rent'
